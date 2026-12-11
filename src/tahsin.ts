@@ -9,8 +9,6 @@ export interface TahsinItem {
   label: string;
   count: number;
   eveningOnly?: boolean;
-  /** Sourate entière : lue dans le Coran de l'appli (pas d'image) */
-  surah?: number;
 }
 
 export const TAHSIN: TahsinItem[] = [
@@ -31,7 +29,6 @@ export const TAHSIN: TahsinItem[] = [
   { id: "ikhlas", label: "Qoul houwa l-Lahou 'ahad", count: 3 },
   { id: "falaq", label: "Qoul 'a^oudhou birabbi l-falaq", count: 3 },
   { id: "nas", label: "Qoul 'a^oudhou birabbi n-nas", count: 3 },
-  { id: "al-mulk", label: "Sourate Al-Moulk (67)", count: 1, eveningOnly: true, surah: 67 },
 ];
 
 export type TahsinSession = "matin" | "soir";

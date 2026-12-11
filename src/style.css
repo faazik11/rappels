@@ -754,3 +754,26 @@ html.reading, html.reading body { overflow: hidden; }
 #toast { z-index: 90; }
 .parole-surah { position: relative; z-index: 2; margin: 8px 0 4px; }
 .parole-surah .btn { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Cartes Tahsin plus compactes */
+.tahsin-card { padding: 12px 14px 12px; }
+.tahsin-card .emoji { width: 36px; height: 36px; border-radius: 11px; }
+.tahsin-card .emoji svg { width: 20px; height: 20px; }
+.tahsin-card .name { font-size: 16px; margin: 8px 0 0; }
+.tahsin-card .count { margin-bottom: 6px; }
+.tahsin-card .count .n { font-size: 28px; }
+.tahsin-card .hint { margin-top: 6px; }
+.tahsin-card .mini-btn { margin-top: 8px; min-height: 40px; padding: 8px; }
+
+/* Sourate Al-Moulk */
+.mulk-card { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; margin-top: 14px; }
+.mulk-card .emoji { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+.mulk-body { flex: 1; min-width: 0; }
+.mulk-card .name { margin: 0; font-size: 16px; }
+.mulk-card .hint { margin: 2px 0 0; }
+.mulk-card .mini-btn { width: auto; margin: 0; padding: 8px 16px; flex: none; }
+.mulk-ck { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 2; }
+.mulk-ck span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); color: transparent; transition: background 0.2s, color 0.2s; }
+.mulk-card.done .mulk-ck span { background: var(--c); border-color: var(--c); color: #fff; }
+.mulk-card.locked .emoji { background: var(--surface2); color: var(--muted); }
+.mulk-card.locked .mulk-ck span { border-color: var(--line); }

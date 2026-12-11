@@ -15,6 +15,8 @@ const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
 const GOLD = "#a8873a";
 const PRAYER_COLOR = "#1f5c45";
 const TAHSIN_COLOR: Record<TahsinSession, string> = { matin: "#a8873a", soir: "#2c6e63" };
+const MULK_KEY = "mk";
+const MULK = 67;
 const FX_COLORS = ["#1f5c45", "#a8873a", "#2c6e63", "#d9b45a", "#0f3b2c"];
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -106,8 +108,10 @@ function dayState(now = new Date()) {
     if (tomorrow) next = { name: "Fajr", time: tomorrow.fajr, date: at(addDays(day, 1), tomorrow.fajr) };
   }
   const prayersDone = prayers.filter((p) => p.done).length;
-  const overall = (prayersDone / 5 + tm.pct + ts.pct) / 3;
-  return { day, times, prayers, prayersDone, tm, ts, next, overall };
+  // Sourate Al-Moulk : chaque soir, à partir du Maghrib
+  const mulk = { done: store.value(day, MULK_KEY) > 0, open: ts.open, opensAt: ts.opensAt };
+  const overall = (prayersDone / 5 + tm.pct + ts.pct + (mulk.done ? 1 : 0)) / 4;
+  return { day, times, prayers, prayersDone, tm, ts, mulk, next, overall };
 }
 
 // ------------------------------------------------------------ Rendu
@@ -185,12 +189,22 @@ function renderToday() {
         ${tahsinCardHTML("matin")}
         ${tahsinCardHTML("soir")}
       </section>
+      <article class="card mulk-card" id="mulk" style="--c:${TAHSIN_COLOR.soir}">
+        <span class="emoji">${icon("book", 22)}</span>
+        <div class="mulk-body">
+          <h3 class="name">Sourate Al-Moulk</h3>
+          <p class="hint" id="mulk-hint"></p>
+        </div>
+        <button class="mini-btn mulk-read">Lire</button>
+        <button class="mulk-ck" aria-pressed="false"><span>${icon("check", 18, 3)}</span></button>
+      </article>
       <section id="goals-today">${goalsTodayHTML(s)}</section>
       <div class="all-done" id="all-done">${inl("star")} Journée complète&nbsp;!</div>
     `;
     bindBanner();
     view.querySelectorAll<HTMLButtonElement>(".prayer").forEach(bindPrayer);
     (["matin", "soir"] as TahsinSession[]).forEach(bindTahsinCard);
+    bindMulk();
     bindGoalsToday();
   }
   updateToday(s);
@@ -245,6 +259,17 @@ function updateToday(s = dayState()) {
     (card.querySelector(".validate-all") as HTMLElement).style.display = t.open && t.pct < 1 ? "" : "none";
   }
 
+  // Sourate Al-Moulk
+  const mk = view.querySelector<HTMLElement>("#mulk");
+  if (mk) {
+    mk.classList.toggle("done", s.mulk.done);
+    mk.classList.toggle("locked", !s.mulk.open);
+    mk.querySelector("#mulk-hint")!.textContent = s.mulk.done ? "Récitée ce soir" : !s.mulk.open ? `Ce soir, à partir de ${s.mulk.opensAt ?? "Maghrib"}` : `Chaque soir · page ${SURAHS[MULK - 1][4]}`;
+    const ck = mk.querySelector<HTMLButtonElement>(".mulk-ck")!;
+    ck.setAttribute("aria-pressed", String(s.mulk.done));
+    ck.setAttribute("aria-label", s.mulk.done ? "Sourate Al-Moulk récitée, toucher pour annuler" : "Marquer la sourate Al-Moulk comme récitée");
+  }
+
   updateGoalsToday(s);
 
   // Anneau + prochaine prière
@@ -262,6 +287,35 @@ function updateToday(s = dayState()) {
       ? `${inl("mosque")} Prochaine prière : <b>${s.next.name} à ${s.next.time}</b> · dans ${fmtDelay(s.next.date.getTime() - Date.now())}`
       : "";
   }
+}
+
+function bindMulk() {
+  const mk = view.querySelector<HTMLElement>("#mulk");
+  if (!mk) return;
+  mk.querySelector(".mulk-read")!.addEventListener("click", () => openReader(SURAHS[MULK - 1][4], { surah: MULK, onToast: toast }));
+  const ck = mk.querySelector<HTMLButtonElement>(".mulk-ck")!;
+  ck.addEventListener("click", (e) => {
+    const s = dayState();
+    if (!s.mulk.open) {
+      pulse(mk, "shake");
+      buzz(8);
+      toast(`${inl("hourglass")} La sourate Al-Moulk se récite le soir, à partir du Maghrib (${s.mulk.opensAt ?? ""})`);
+      return;
+    }
+    if (s.mulk.done) {
+      store.setValues(s.day, { [MULK_KEY]: 0 });
+      pulse(mk, "shake");
+      buzz(8);
+      return;
+    }
+    store.setValues(s.day, { [MULK_KEY]: 1 });
+    pulse(mk, "squish");
+    const ev = e as MouseEvent;
+    const r = ck.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, TAHSIN_COLOR.soir, 16);
+    floatText(ev.clientX, ev.clientY - 14, "Al-Moulk", TAHSIN_COLOR.soir);
+    buzz(14);
+  });
 }
 
 function bindPrayer(el: HTMLButtonElement) {
@@ -378,14 +432,10 @@ function openTahsinSheet(session: TahsinSession) {
             <button class="minus" aria-label="Retirer une récitation"><span aria-hidden="true">−</span></button>
           </div>
           <button class="stretch parole-hit" aria-label="Parole ${idx + 1} : ${esc(i.label)}"></button>
-          ${
-            i.surah
-              ? `<div class="parole-surah"><button class="btn ghost read-surah" data-surah="${i.surah}">${icon("book", 18, 2)} Lire la sourate (page ${SURAHS[i.surah - 1][4]})</button></div>`
-              : `<div class="parole-text">
+          <div class="parole-text">
             ${img(i.id, "ph", esc(i.label))}
             ${img(i.id, "ar", "Texte en arabe de la parole " + (idx + 1))}
-          </div>`
-          }
+          </div>
           <div class="parole-foot">
             <div class="gauge">${Array.from({ length: i.count }, () => "<i></i>").join("")}</div>
             <span class="pcount"></span>
@@ -394,7 +444,7 @@ function openTahsinSheet(session: TahsinSession) {
         </article>`
         )
         .join("")}
-      <p class="source">Texte : brochure de l'A.P.B.I.F. n°10, « Invocations et évocations rapportées du Messager de Allah ».${session === "soir" ? " Sourate Al-Moulk : Coran de l'appli (mise en page de Médine)." : ""}</p>
+      <p class="source">Texte : brochure de l'A.P.B.I.F. n°10, « Invocations et évocations rapportées du Messager de Allah ».</p>
     </div>`,
     (el, close) => {
       el.classList.add("tall");
@@ -438,13 +488,6 @@ function openTahsinSheet(session: TahsinSession) {
         setTimeout(close, 1000);
       });
 
-      el.querySelectorAll<HTMLButtonElement>(".read-surah").forEach((b) =>
-        b.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const n = Number(b.dataset.surah);
-          openReader(SURAHS[n - 1][4], { surah: n, onToast: toast });
-        })
-      );
       el.querySelectorAll<HTMLElement>(".parole").forEach((p) => {
         const item = TAHSIN.find((x) => x.id === p.dataset.id)!;
         const key = tahsinKey(session, item.id);
