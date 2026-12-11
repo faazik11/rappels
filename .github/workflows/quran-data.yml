@@ -1,0 +1,30 @@
+name: Données du Coran (QUL, mise en page de Médine)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger les exports ouverts du QUL
+        run: |
+          B=https://s3.us-east-1.wasabisys.com/static-cdn.tarteel.ai/qul-exports
+          curl -fsSL -o /tmp/words.json.zip "$B/quran-script/1748433334-i11ov-qpc-v4.json.zip"
+          curl -fsSL -o /tmp/layout.db.zip "$B/mushaf-layout/1748288079-a96tc-qpc-v4-tajweed-15-lines.db.zip"
+      - name: Construire les pages
+        run: |
+          rm -rf public/quran
+          python3 scripts/build_quran.py /tmp/words.json.zip /tmp/layout.db.zip public/quran
+          du -sh public/quran
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/quran
+          git commit -m "Données du Coran (QUL, KFGQPC V4)" || echo "rien à changer"
+          git push
