@@ -1,29 +1,38 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test couleurs</title>
+<title>Test couleurs 2</title>
 <style>
 body{font-family:-apple-system,system-ui,sans-serif;background:#fffdf6;margin:0;padding:12px;color:#222}
-h2{font-size:15px;margin:18px 0 4px;color:#0f3b2c}
-.l{direction:rtl;white-space:nowrap;font-family:qp604;font-size:21px;line-height:40px;display:flex;justify-content:space-between;font-kerning:none}
-.l span{display:block}
+h2{font-size:15px;margin:16px 0 4px;color:#0f3b2c}
+.l{direction:rtl;white-space:nowrap;font-family:qp604;font-size:21px;line-height:40px;display:flex;justify-content:space-between}
+.l span{display:block;flex:0 0 auto}
+.box{height:90px;overflow:auto;border:1px dashed #ccc}
+.iso .l{unicode-bidi:isolate;font-kerning:none;font-synthesis:none}
+.layer{transform:translateZ(0)}
+.colr{color:#1b1b1b}
 </style></head><body>
-<p>Test d'affichage des couleurs (page 604). Fais une capture et envoie-la.</p>
+<p>Test 2 (page 604). Fais une capture de tout et envoie-la.</p>
 <div id="out">Chargement…</div>
 <script>
-const P = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
 const C = {0:"#1b1b1b",1:"#a3a3a3",2:"#a3a3a3",15:"#a3a3a3",3:"#a1002e",4:"#f08a00",5:"#c39200",6:"#0a9e48",7:"#1d3f9e",8:"#2b9fe8",9:"#e0001b",10:"#a8873a",11:"#a8873a",12:"#f6f1e3",13:"#1f5c45",14:"transparent"};
-const rule = (name, keys) => `@font-palette-values --${name}{font-family:"qp604";base-palette:0;override-colors:${keys.map(k=>k+" "+C[k]).join(",")}}`;
+const colors = Object.entries(C).map(([k,v])=>k+" "+v).join(",");
 const variants = [
-  ["A — actuel (toutes les couleurs remplacées)", "--A", rule("A", P)],
-  ["B — sans remplacer le noir (entrée 0)", "--B", rule("B", P.filter(k=>k!==0))],
-  ["C — sans remplacer noir ni transparent", "--C", rule("C", P.filter(k=>k!==0&&k!==14))],
-  ["D — couleurs d'origine de la police", "normal", ""],
+  ["1 — comme le test 1 (B)", "", "font-size:21px"],
+  ["2 — dans une zone qui défile", "box", ""],
+  ["3 — réglages du texte de l'appli", "iso", ""],
+  ["4 — taille de texte à virgule", "", "font-size:21.37px"],
+  ["5 — dans un calque (transform)", "layer", ""],
+  ["6 — avec une couleur de texte", "colr", ""],
 ];
 (async()=>{
   const f = new FontFace("qp604","url(https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/woff2/p604.woff2?v=3.1)");
   document.fonts.add(f); await f.load();
   const page = await fetch("quran/p/604.json").then(r=>r.json());
-  const st = document.createElement("style"); st.textContent = variants.map(v=>v[2]).join("\n"); document.head.append(st);
-  const lines = page.l.filter(l=>l.t==="a").slice(0,4);
-  document.getElementById("out").innerHTML = variants.map(([t,pal])=>`<h2>${t}</h2>`+lines.map(l=>`<div class="l" style="font-palette:${pal};${l.c?"justify-content:center":""}">${l.w.map(w=>`<span>${w[0]}</span>`).join("")}</div>`).join("")).join("");
+  const st = document.createElement("style");
+  st.append(`@font-palette-values --tj-qp604{font-family:"qp604";base-palette:0;override-colors:${colors}}\n`);
+  document.head.append(st);
+  const lines = page.l.filter(l=>l.t==="a").slice(0,2);
+  const html = (style) => lines.map(l=>`<div class="l" style="font-palette:--tj-qp604;${style}">${l.w.map(w=>`<span>${w[0]}</span>`).join("")}</div>`).join("");
+  document.getElementById("out").innerHTML = variants.map(([t,cls,style])=>`<h2>${t}</h2><div class="${cls}">${html(style)}</div>`).join("");
+  document.querySelectorAll(".box").forEach(b=>b.querySelectorAll(".l").forEach(()=>{}));
 })().catch(e=>document.getElementById("out").textContent="Erreur : "+e);
 </script></body></html>
