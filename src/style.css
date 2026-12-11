@@ -752,3 +752,5 @@ html.reading, html.reading body { overflow: hidden; }
 .rd-credit { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin: 6px 0 12px; }
 .rd-legend-card .btn { width: 100%; }
 #toast { z-index: 90; }
+.parole-surah { position: relative; z-index: 2; margin: 8px 0 4px; }
+.parole-surah .btn { display: inline-flex; align-items: center; gap: 8px; }

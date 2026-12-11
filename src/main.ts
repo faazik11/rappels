@@ -378,10 +378,14 @@ function openTahsinSheet(session: TahsinSession) {
             <button class="minus" aria-label="Retirer une récitation"><span aria-hidden="true">−</span></button>
           </div>
           <button class="stretch parole-hit" aria-label="Parole ${idx + 1} : ${esc(i.label)}"></button>
-          <div class="parole-text">
+          ${
+            i.surah
+              ? `<div class="parole-surah"><button class="btn ghost read-surah" data-surah="${i.surah}">${icon("book", 18, 2)} Lire la sourate (page ${SURAHS[i.surah - 1][4]})</button></div>`
+              : `<div class="parole-text">
             ${img(i.id, "ph", esc(i.label))}
             ${img(i.id, "ar", "Texte en arabe de la parole " + (idx + 1))}
-          </div>
+          </div>`
+          }
           <div class="parole-foot">
             <div class="gauge">${Array.from({ length: i.count }, () => "<i></i>").join("")}</div>
             <span class="pcount"></span>
@@ -390,7 +394,7 @@ function openTahsinSheet(session: TahsinSession) {
         </article>`
         )
         .join("")}
-      <p class="source">Texte : brochure de l'A.P.B.I.F. n°10, « Invocations et évocations rapportées du Messager de Allah ».</p>
+      <p class="source">Texte : brochure de l'A.P.B.I.F. n°10, « Invocations et évocations rapportées du Messager de Allah ».${session === "soir" ? " Sourate Al-Moulk : Coran de l'appli (mise en page de Médine)." : ""}</p>
     </div>`,
     (el, close) => {
       el.classList.add("tall");
@@ -434,6 +438,13 @@ function openTahsinSheet(session: TahsinSession) {
         setTimeout(close, 1000);
       });
 
+      el.querySelectorAll<HTMLButtonElement>(".read-surah").forEach((b) =>
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const n = Number(b.dataset.surah);
+          openReader(SURAHS[n - 1][4], { surah: n, onToast: toast });
+        })
+      );
       el.querySelectorAll<HTMLElement>(".parole").forEach((p) => {
         const item = TAHSIN.find((x) => x.id === p.dataset.id)!;
         const key = tahsinKey(session, item.id);
