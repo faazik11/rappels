@@ -723,7 +723,8 @@ html.reading, html.reading body { overflow: hidden; }
 /* Pas d'opacité ni d'animation sur le texte : Safari dessine mal les couleurs de la police dans un calque animé */
 .rd-lines { direction: rtl; }
 .rd-lines.wait { visibility: hidden; }
-.ql { position: relative; width: 100%; overflow: visible; white-space: nowrap; color: #1b1b1b; }
+.ql { position: relative; width: 100%; overflow: visible; white-space: nowrap; }
+/* Pas de couleur de texte égale au noir de la palette : sur iPhone, Safari étale alors les couleurs du tajwid sur tout le mot */
 .qa { display: flex; justify-content: space-between; direction: rtl; unicode-bidi: isolate; font-kerning: none; font-synthesis: none; }
 .qa.c { justify-content: center; }
 .qa span { display: block; flex: 0 0 auto; }
