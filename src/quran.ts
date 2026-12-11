@@ -111,7 +111,7 @@ function revisedShort(n: number): string {
   const when = ago <= 0 ? "aujourd'hui" : ago === 1 ? "hier" : `il y a ${ago} j`;
   return count > 1 ? `${count} fois · ${when}` : when;
 }
-export const revisedLabel = (n: number) => (revisions(n) ? "Révisée " + (revisions(n) > 1 ? "" : "") + revisedShort(n) : "");
+export const revisedLabel = (n: number) => (revisions(n) ? "Révisée " + revisedShort(n) : "");
 export function markRevised(n: number, delta: 1 | -1, prevLast?: number) {
   const count = Math.max(0, revisions(n) + delta);
   store.setValues(TOTAL_DAY, { [revKey(n)]: count, [lastKey(n)]: delta > 0 ? dayNum() : prevLast ?? 0 });
