@@ -711,8 +711,7 @@ html { background: var(--green-deep); }
 .sr-ar { flex: none; font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 20px; color: var(--green-deep); }
 
 html.reading, html.reading body { overflow: hidden; }
-.reader { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: #f4efe2; opacity: 0; transform: translateY(16px); transition: opacity 0.22s, transform 0.22s; }
-.reader.open { opacity: 1; transform: none; }
+.reader { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: #f4efe2; }
 .rd-top { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-t, 0px) + 6px) 8px 6px; background: var(--green-deep); color: #fff; }
 .rd-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
 .rd-title b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -721,12 +720,9 @@ html.reading, html.reading body { overflow: hidden; }
 .rd-btn:active { background: rgba(255, 255, 255, 0.1); }
 .rd-stage { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 10px 8px; touch-action: pan-y; }
 .rd-page { position: relative; width: min(100%, 600px); margin: auto 0; padding: 14px 10px; background: #fffdf6; border-radius: 6px; box-shadow: 0 0 0 1px #e5dcc6, 0 0 0 5px #fffdf6, 0 0 0 6px #b99d5b, 0 14px 30px -18px rgba(60, 45, 10, 0.45); min-height: 300px; }
-.rd-lines { direction: rtl; transition: opacity 0.15s; }
-.rd-lines.wait { opacity: 0; }
-.rd-lines.in-l { animation: rdInL 0.28s ease-out; }
-.rd-lines.in-r { animation: rdInR 0.28s ease-out; }
-@keyframes rdInL { from { opacity: 0.2; transform: translateX(-18px); } }
-@keyframes rdInR { from { opacity: 0.2; transform: translateX(18px); } }
+/* Pas d'opacité ni d'animation sur le texte : Safari dessine mal les couleurs de la police dans un calque animé */
+.rd-lines { direction: rtl; }
+.rd-lines.wait { visibility: hidden; }
 .ql { position: relative; width: 100%; overflow: visible; white-space: nowrap; color: #1b1b1b; }
 .qa { display: flex; justify-content: space-between; direction: rtl; unicode-bidi: isolate; font-kerning: none; font-synthesis: none; }
 .qa.c { justify-content: center; }

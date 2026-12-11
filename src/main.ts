@@ -982,7 +982,7 @@ function renderQuran() {
   const hadFocus = document.activeElement?.id === "q-search";
   lastSig = sig;
   const lp = lastPage();
-  const lpSurah = lp ? SURAHS.filter((s) => s[5] <= lp).pop()! : null;
+  const lpSurah = lp ? SURAHS.filter((s) => s[4] <= lp).pop()! : null;
   view.innerHTML = `
     <div class="quran">
       <header class="page-head"><h1>Coran</h1><p>Choisis une sourate à réviser. Mise en page de Médine, avec les couleurs du tajwid.</p></header>
@@ -1001,7 +1001,7 @@ function renderQuran() {
     const b = (e.target as HTMLElement).closest<HTMLElement>(".sr");
     if (!b) return;
     const n = Number(b.dataset.s);
-    openReader(SURAHS[n - 1][5], { surah: n, onToast: toast });
+    openReader(SURAHS[n - 1][4], { surah: n, onToast: toast });
   });
 }
 

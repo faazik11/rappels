@@ -120,7 +120,7 @@ export function markRevised(n: number, delta: 1 | -1, prevLast?: number) {
 // ------------------------------------------------------------ Page
 const surahOfPage = (n: number) => {
   let s = SURAHS[0];
-  for (const x of SURAHS) if (x[5] <= n) s = x;
+  for (const x of SURAHS) if (x[4] <= n) s = x;
   return s;
 };
 export const juzOfPage = (n: number) => Math.min(30, Math.max(1, Math.floor((n - 2) / 20) + 1));
@@ -212,7 +212,7 @@ export function openReader(start: number, opts: { surah?: number; onToast: (html
     page = Math.min(604, Math.max(1, n));
     localStorage.setItem("rappels:qpage", String(page));
     const sel = opts.surah;
-    target = sel && page >= SURAHS[sel - 1][5] && page <= (SURAHS[sel]?.[5] ?? 604) ? sel : surahOfPage(page)[0];
+    target = sel && page >= SURAHS[sel - 1][4] && page <= (SURAHS[sel]?.[4] ?? 604) ? sel : surahOfPage(page)[0];
     title.querySelector("b")!.textContent = SURAHS[target - 1][1];
     title.querySelector("small")!.textContent = `Page ${page} · Juz ${juzOfPage(page)}`;
     updateMark();
@@ -295,15 +295,15 @@ export function openReader(start: number, opts: { surah?: number; onToast: (html
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ'’\s-]/g, "").toLowerCase();
 export function quranListHTML(filter: string): string {
   const f = norm(filter);
-  const list = SURAHS.filter((s) => !f || String(s[0]) === f || norm(s[1]).includes(f) || norm(s[2]).includes(f));
+  const list = SURAHS.filter((s) => !f || String(s[0]) === f || norm(s[1]).includes(f));
   if (!list.length) return `<p class="empty">Aucune sourate trouvée.</p>`;
   return list
     .map((s) => {
       const label = revisedLabel(s[0]);
       return `<button class="sr ${label ? "rev" : ""}" data-s="${s[0]}">
         <span class="sr-n">${s[0]}</span>
-        <span class="sr-body"><b>${s[1]}</b><small>${s[2]} · ${s[4]} versets · p. ${s[5]}</small>${label ? `<em>${icon("check", 14, 2.6)} ${label}</em>` : ""}</span>
-        <span class="sr-ar" lang="ar" dir="rtl">${s[3]}</span>
+        <span class="sr-body"><b>${s[1]}</b><small>${s[3]} versets · page ${s[4]}</small>${label ? `<em>${icon("check", 14, 2.6)} ${label}</em>` : ""}</span>
+        <span class="sr-ar" lang="ar" dir="rtl">${s[2]}</span>
       </button>`;
     })
     .join("");
