@@ -1,5 +1,6 @@
 /* Service worker : affiche les rappels (Web Push) + garde l'appli dispo hors ligne */
-const CACHE = "rappels-v2";
+const CACHE = "rappels-v3";
+const FONT_CACHE = "rappels-coran-polices";
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -7,7 +8,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k !== CACHE && k !== FONT_CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
   );
@@ -17,6 +18,20 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
+  // Polices du Coran (CDN du QUL) : cache d'abord, elles ne changent pas
+  if (req.method === "GET" && url.hostname === "static-cdn.tarteel.ai") {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(FONT_CACHE);
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      })()
+    );
+    return;
+  }
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   event.respondWith(
     (async () => {

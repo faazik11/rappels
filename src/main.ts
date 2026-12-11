@@ -3,9 +3,10 @@ import { store, uid, PRAYERS, at, addDays, TOTAL_DAY, type Reminder, type Goal, 
 import { TAHSIN, TAHSIN_IMG, tahsinItems, tahsinKey, type TahsinSession } from "./tahsin";
 import { icon, inl } from "./icons";
 import { burst, confetti, floatText, ripple, buzz } from "./fx";
+import { openReader, quranListHTML, lastPage, SURAHS, juzOfPage } from "./quran";
 import { registerSW, notifState, enableNotifications, refreshSubscription, listenForeground, type NotifState } from "./notifications";
 
-type Tab = "today" | "goals" | "times" | "reminders";
+type Tab = "today" | "goals" | "quran" | "times" | "reminders";
 let tab: Tab = "today";
 let notif: NotifState = "default";
 
@@ -39,6 +40,7 @@ app.innerHTML = `
   <nav class="tabs" aria-label="Navigation principale">
     <button data-tab="today"><span class="ti">${icon("sunrise")}</span><span>Aujourd'hui</span></button>
     <button data-tab="goals"><span class="ti">${icon("target")}</span><span>Objectifs</span></button>
+    <button data-tab="quran"><span class="ti">${icon("book")}</span><span>Coran</span></button>
     <button data-tab="times"><span class="ti">${icon("mosque")}</span><span>Horaires</span></button>
     <button data-tab="reminders"><span class="ti">${icon("bell")}</span><span>Rappels</span></button>
   </nav>
@@ -123,6 +125,7 @@ function render() {
   }
   if (tab === "today") renderToday();
   else if (tab === "goals") renderGoals();
+  else if (tab === "quran") renderQuran();
   else if (tab === "times") renderTimes();
   else renderReminders();
 }
@@ -971,6 +974,37 @@ function renderReminders() {
   view.querySelector("#add-rem")!.addEventListener("click", () => openReminderSheet());
 }
 
+// ------------------------------------------------------------ Coran
+let quranFilter = "";
+function renderQuran() {
+  const sig = "q|" + JSON.stringify(store.progress["2000-01-01"] || {});
+  if (lastSig === sig && view.querySelector(".quran")) return;
+  const hadFocus = document.activeElement?.id === "q-search";
+  lastSig = sig;
+  const lp = lastPage();
+  const lpSurah = lp ? SURAHS.filter((s) => s[5] <= lp).pop()! : null;
+  view.innerHTML = `
+    <div class="quran">
+      <header class="page-head"><h1>Coran</h1><p>Choisis une sourate à réviser. Mise en page de Médine, avec les couleurs du tajwid.</p></header>
+      ${lpSurah ? `<button class="card q-resume" id="q-resume"><span class="q-resume-i">${icon("book", 22, 2)}</span><span><b>Reprendre la lecture</b><small>${lpSurah[1]} · page ${lp} · juz ${juzOfPage(lp)}</small></span></button>` : ""}
+      <label class="q-search"><span>${icon("search", 18, 2.2)}</span><input id="q-search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranFilter)}" autocomplete="off"/></label>
+      <section class="q-list">${quranListHTML(quranFilter)}</section>
+    </div>`;
+  const input = view.querySelector<HTMLInputElement>("#q-search")!;
+  if (hadFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  input.addEventListener("input", () => {
+    quranFilter = input.value;
+    view.querySelector(".q-list")!.innerHTML = quranListHTML(quranFilter);
+  });
+  view.querySelector("#q-resume")?.addEventListener("click", () => openReader(lp, { onToast: toast }));
+  view.querySelector(".q-list")!.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>(".sr");
+    if (!b) return;
+    const n = Number(b.dataset.s);
+    openReader(SURAHS[n - 1][5], { surah: n, onToast: toast });
+  });
+}
+
 // ------------------------------------------------------------ Feuilles
 function openSheet(title: string, body: string, onMount: (el: HTMLElement, close: () => void) => void, onClose?: () => void) {
   sheetRoot.innerHTML = `
@@ -1098,6 +1132,7 @@ store.subscribe(() => {
   if (!store.ready) return;
   if (tab === "today") renderToday();
   else if (tab === "goals") renderGoals();
+  else if (tab === "quran") renderQuran();
   else if (tab === "times") renderTimes();
   else renderReminders();
   sheetUpdate?.();

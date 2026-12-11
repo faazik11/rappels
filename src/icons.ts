@@ -21,6 +21,12 @@ const PATHS = {
   close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/>',
   // Étoile à 8 branches : journée complète
+  // Livre ouvert : Coran
+  book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7" r="1.1"/><circle cx="14.5" cy="7" r="1.1"/>',
+  chevL: '<path d="M15 5l-7 7 7 7"/>',
+  chevR: '<path d="M9 5l7 7-7 7"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   star: '<path d="M12 2.5l2.3 4.4 4.4-2.3-1.5 4.8 4.8 1.5-4.4 2.3 2.3 4.4-4.8-1.5L12 21.5l-1.5-4.8-4.8 1.5 2.3-4.4-4.4-2.3 4.8-1.5L6.9 4.6l4.4 2.3z"/>',
 };
 
